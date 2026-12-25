@@ -79,8 +79,3 @@ See [docs/design.md](docs/design.md) and [docs/decisions.md](docs/decisions.md):
 - Object pooling, primitive-key maps (`Long2ObjectHashMap`), ZGC/pre-touched heap, and an LMAX Disruptor ring buffer are the documented next optimizations.
 - No authentication, real brokerage connectivity, or multi-shard symbol partitioning yet.
 
-## Resume Summary (Measured Numbers Only)
-
-- Built a single-threaded Java 21 matching engine with price-time priority, sustaining **1.91M ops/sec** in JMH benchmarks (**0.38 µs** median latency at 500k cmds/s in HdrHistogram load tests).
-- Verified correctness with unit tests, invariant checks, differential fuzzing against a reference engine, and deterministic **100,000-command** binary journal replay.
-- Added Spring Boot REST/WebSocket live market data, a React order-book UI, and idempotent asynchronous trade persistence using Kafka and PostgreSQL.
