@@ -1,0 +1,14 @@
+package dev.orderbook.engine.model;
+
+public enum RejectReason {
+    INVALID_QUANTITY,
+    INVALID_PRICE,
+    UNKNOWN_SYMBOL,
+    DUPLICATE_CLIENT_ORDER_ID,
+    UNKNOWN_ORDER,
+    INVALID_ORDER_TYPE,
+    INVALID_SIDE,
+    BLANK_CLIENT_ORDER_ID,
+    QUEUE_FULL,
+    INSUFFICIENT_LIQUIDITY
+}
