@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: order-book-server
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      retries: 3
+      properties:
+        max.block.ms: 500
+        request.timeout.ms: 2000
+
+app:
+  symbols:
+    - ABC
+    - XYZ
+    - INFY
+  input-queue-capacity: 8192
+  output-queue-capacity: 32768
+  snapshot-depth: 10
+  journal-path: ${JOURNAL_PATH:./data/commands.journal}
+  journal-durability: ${JOURNAL_DURABILITY:BUFFERED}
+  kafka:
+    enabled: ${KAFKA_ENABLED:false}
+    topic: trades

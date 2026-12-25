@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: order-book-consumer
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/orderbook}
+    username: ${DB_USER:orderbook}
+    password: ${DB_PASSWORD:orderbook}
+  sql:
+    init:
+      mode: always
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: trade-persister
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      enable-auto-commit: false
+    listener:
+      ack-mode: record
