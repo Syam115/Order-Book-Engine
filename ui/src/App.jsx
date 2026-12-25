@@ -1,6 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 const SYMBOLS = ['ABC', 'XYZ', 'INFY'];
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const WS_BASE = API_BASE
+  ? API_BASE.replace(/^http/, 'ws')
+  : `${window.location.protocol === 'https:' ? 'wss' : 'ws'}://${window.location.host}`;
 
 function formatPrice(paise) {
   if (!paise) return '—';
@@ -62,9 +66,9 @@ export default function App() {
   const loadSymbolData = async (sym) => {
     try {
       const [bRes, tRes, oRes] = await Promise.all([
-        fetch(`/api/book/${sym}?depth=10`),
-        fetch(`/api/trades/${sym}?limit=40`),
-        fetch(`/api/orders?symbol=${sym}`)
+        fetch(`${API_BASE}/api/book/${sym}?depth=10`),
+        fetch(`${API_BASE}/api/trades/${sym}?limit=40`),
+        fetch(`${API_BASE}/api/orders?symbol=${sym}`)
       ]);
       if (bRes.ok) setBook(await bRes.json());
       if (tRes.ok) setTrades(await tRes.json());
@@ -76,8 +80,7 @@ export default function App() {
 
   useEffect(() => {
     loadSymbolData(symbol);
-    const proto = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${window.location.host}/ws/market/${symbol}`);
+    const ws = new WebSocket(`${WS_BASE}/ws/market/${symbol}`);
 
     ws.onopen = () => setWsLive(true);
     ws.onclose = () => setWsLive(false);
@@ -97,8 +100,8 @@ export default function App() {
     const pollTimer = setInterval(async () => {
       try {
         const [sRes, oRes] = await Promise.all([
-          fetch('/api/stats'),
-          fetch(`/api/orders?symbol=${symbol}`)
+          fetch(`${API_BASE}/api/stats`),
+          fetch(`${API_BASE}/api/orders?symbol=${symbol}`)
         ]);
         if (sRes.ok) setStats(await sRes.json());
         if (oRes.ok) setOpenOrders(await oRes.json());
@@ -124,7 +127,7 @@ export default function App() {
       price: type === 'MARKET' ? 0 : Number(price),
       quantity: Number(quantity)
     };
-    const res = await fetch('/api/orders', {
+    const res = await fetch(`${API_BASE}/api/orders`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -139,7 +142,7 @@ export default function App() {
   };
 
   const cancelOrder = async (orderId) => {
-    const res = await fetch(`/api/orders/${orderId}?symbol=${symbol}`, { method: 'DELETE' });
+    const res = await fetch(`${API_BASE}/api/orders/${orderId}?symbol=${symbol}`, { method: 'DELETE' });
     if (res.ok) {
       setStatusMsg(`Cancelled #${orderId}`);
       loadSymbolData(symbol);
@@ -147,7 +150,7 @@ export default function App() {
   };
 
   const simulateMarket = async () => {
-    const res = await fetch(`/api/simulate?symbol=${symbol}&count=20`, { method: 'POST' });
+    const res = await fetch(`${API_BASE}/api/simulate?symbol=${symbol}&count=20`, { method: 'POST' });
     if (res.status === 429) {
       setStatusMsg('Rate limited — wait a moment before simulating again.');
       return;
